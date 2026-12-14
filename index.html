@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="用五份虚构观测记录推理风向。"><meta name="theme-color" content="#0c202b">
+<title>追风档案 · Wind Trace</title>
+<style>
+:root{color-scheme:dark;--bg:#0c202b;--panel:#102b36;--ink:#f4f1e7;--muted:#adbfbe;--line:#31515c;--blue:#74e2f0;--gold:#ffca82}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 0,#193e46,var(--bg) 58%);color:var(--ink);font:16px/1.55 system-ui,sans-serif;min-height:100vh}main{width:min(1080px,100% - 32px);margin:32px auto}.head{display:flex;justify-content:space-between;gap:20px;align-items:end;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:18px}.eyebrow,.stamp,.num{font:700 12px/1.4 ui-monospace,monospace;letter-spacing:.15em;color:var(--gold)}h1{margin:4px 0;line-height:1.1;font-size:clamp(36px,7vw,70px);letter-spacing:-.055em}h2{margin:5px 0;font-size:25px;line-height:1.3}p{margin:6px 0}.muted,footer{color:var(--muted)}.strip{display:flex;gap:6px;margin-top:9px}.strip span{width:17px;height:5px;background:var(--line);border-radius:3px}.strip .done{background:var(--blue)}.strip .now{background:var(--gold)}.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}.card{min-width:0;border:1px solid var(--line);background:var(--panel);border-radius:15px;padding:16px}.chart{width:100%;display:block;margin-top:5px;background:#0c222d;border:1px solid var(--line);border-radius:10px}.chart text{font:13px ui-monospace,monospace;fill:var(--muted)}.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin:10px 0;color:var(--muted)}.legend span:before{content:'';display:inline-block;width:17px;border-top:3px solid var(--blue);margin-right:6px;vertical-align:middle}.legend .dash:before{border-top:2px dashed #9daead}.legend .wind:before{border-color:var(--gold)}.row{display:flex;gap:10px;align-items:center;margin-top:12px}button{font:inherit;cursor:pointer;border:1px solid #52717c;border-radius:9px;color:var(--ink);background:#163441;min-height:43px;padding:7px 13px}button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}button:hover:not(:disabled){background:#235265}button:disabled{cursor:default;opacity:.7}button.primary{color:#182a2b;background:var(--gold);border-color:var(--gold);font-weight:750}button.primary:hover:not(:disabled){background:#ffe0b6}button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold)}input{width:100%;min-width:24px;accent-color:var(--blue);height:28px}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}.choices button{padding:4px;min-width:0}.wide{grid-column:1/-1}.pick{margin-top:18px;font-weight:700}.result{margin:12px 0 0;border-left:3px solid var(--gold);padding-left:10px}.result strong{display:block;color:var(--gold)}footer{font-size:12px;padding:12px 2px}.finish{max-width:620px;margin:auto} [hidden]{display:none!important}
+@media(max-width:680px){main{margin:15px auto;width:calc(100% - 24px)}.head{gap:10px;align-items:start}.head .muted{font-size:13px}.layout{grid-template-columns:1fr;gap:10px}.card{padding:12px}.strip span{width:11px}.eyebrow,.stamp{letter-spacing:.08em}}
+</style>
+</head>
+<body><main>
+<header class="head"><div><div class="eyebrow">WIND TRACE / COASTAL OBSERVATORY</div><h1>追风档案</h1><p class="muted">海风看不见，偏移看得见。</p></div><div><div class="num" id="counter">01 / 05</div><div class="strip" id="strip" aria-hidden="true"></div></div></header>
+<section class="layout" id="game">
+<div class="card">
+<div class="stamp">航迹记录 / 等时刻对照</div>
+<svg id="chart" class="chart" viewBox="0 0 480 325" role="img" aria-label="飞行航迹图，上北右东">
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse" x="240" y="168"><path d="M24 0H0V24" fill="none" stroke="#1f414c" stroke-width="1"/></pattern><marker id="tip" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#ffca82"/></marker></defs>
+<rect width="480" height="325" fill="url(#grid)"/><path d="M20 168H460M240 27V306" stroke="#355763"/><path d="M445 54V24L440 31M445 24L450 31" fill="none" stroke="#adbfbe" stroke-width="1.7"/><text x="458" y="32">北</text><text x="449" y="158">东</text><circle cx="240" cy="168" r="5" fill="#f4f1e7"/><text x="249" y="187">起点</text><text x="22" y="303">每格 6 米</text>
+<line id="base" x1="240" y1="168" stroke="#9daead" stroke-width="2.5" stroke-dasharray="5 5"/><circle id="baseEnd" r="4" fill="#9daead"/>
+<line id="real" x1="240" y1="168" stroke="#74e2f0" stroke-width="3"/><circle id="realEnd" r="5" fill="#74e2f0"/>
+<line id="delta" stroke="#ffca82" stroke-width="2.5" marker-end="url(#tip)" visibility="hidden"/>
+</svg>
+<div class="legend"><span class="dash" id="baseLegend">无风基准</span><span>实际对地航迹</span><span id="deltaLegend" class="wind" hidden>风造成的偏移</span></div>
+<div class="row"><button type="button" id="play">重放</button><input id="time" type="range" min="0" max="10" step="0.1" value="10" aria-label="观测时间"><output id="seconds" for="time" style="min-width:5ch">10.0 s</output></div>
+</div>
+<div class="card">
+<div class="stamp" id="place"></div><h2 id="caseTitle" tabindex="-1"></h2><p class="muted" id="brief"></p>
+<p class="pick" id="question">风从哪个方向来？</p><div class="choices" id="choices" role="group" aria-labelledby="question"></div>
+<div class="row"><button class="primary" id="check" disabled>提交判断</button><button id="next" hidden>下一份 →</button></div>
+<div class="result" id="result" role="status" hidden><strong id="verdict"></strong><span id="note"></span></div>
+</div></section>
+<section class="card finish" id="finish" hidden><div class="stamp">ARCHIVE CLOSED / 结案</div><h2 id="score" tabindex="-1"></h2><p>风向说的是风<strong>从哪儿来</strong>。但如果既不知道探空器本来怎么运动，也没有其他观测，光看对地轨迹不能确定风向。</p><div class="row"><button class="primary" id="again">重读档案</button></div></section>
+<footer>所有记录都是合成的。示意模型：对地速度 = 相对空气的速度 + 风速，不代表真实无人机的飞控响应或测风精度。</footer>
+</main>
+<script>
+const cases=[
+  {title:'灯塔的来信',place:'01 / LIGHTHOUSE',brief:'第一份记录很干净。对比虚线和实线的终点，找出风从哪里来。',v:[2.4,0],u:[0,2],from:'S',note:'蓝线向北偏，说明风吹向北。风向以来源命名，所以这是南风。'},
+  {title:'渡口的折返',place:'02 / FERRY CROSSING',brief:'探空器本来向南走。别把它的飞行方向误认为风向。',v:[0,-2.4],u:[2,0],from:'W',note:'南向位移来自设定的航行速度。相对无风基准，它向东多走了一段，所以风来自西方。'},
+  {title:'礁石外的斜线',place:'03 / OUTER REEF',brief:'这次的偏移不只在一个方向。看看终点之间的连线。',v:[-2,0.9],u:[1.5,-1.5],from:'NW',note:'实测终点相对无风终点偏向东南，因此来风方向是西北。'},
+  {title:'逆风抵消',place:'04 / HEADLAND',brief:'这次航迹没有拐弯。方向没变，风就不存在吗？',v:[2.8,0],u:[-1.5,0],from:'E',note:'同一段时间里，实测向东走得更短。风吹向西，抵消了一部分向东航行的速度，所以是东风。'},
+  {title:'缺页的记录',place:'05 / MISSING PAGE',brief:'最后一张只剩对地航迹，连无风基准也丢了。你还能下结论吗？',v:[2,1.25],u:null,from:'?',note:'同一条对地航迹，既可能是无风时探空器向东北运动，也可能是它向东运动、同时被南风推向北。没有额外信息，不能唯一判断。'}
+];
+const points=(c,t)=>{const a=c.u??[0,0];return {base:c.u?c.v.map(q=>q*t):null,real:c.v.map((q,i)=>(q+a[i])*t)}};
+const label={NW:'西北',N:'北',NE:'东北',W:'西',E:'东',SW:'西南',S:'南',SE:'东南','?':'无法判断'};
+if(typeof module==='object') module.exports={cases,points,label};
+const $=id=>document.getElementById(id), order=['NW','N','NE','W',null,'E','SW','S','SE','?'];
+let i=0,score=0,pick=null,graded=false,raf=0;
+const buttons={};
+for(const k of order){
+  const b=document.createElement(k===null?'span':'button');
+  if(k!==null){b.type='button';b.textContent=label[k];b.setAttribute('aria-pressed','false');b.onclick=()=>choose(k);buttons[k]=b;if(k==='?')b.className='wide'}
+  else b.setAttribute('aria-hidden','true');
+  $('choices').append(b);
+}
+function choose(k){
+ if(graded)return;
+ pick=k;for(const [key,b] of Object.entries(buttons))b.setAttribute('aria-pressed',String(key===k));
+ $('check').disabled=false;
+}
+function plot(){
+ const t=Number($('time').value), p=points(cases[i],t), screen=([x,y])=>[240+x*4,168-y*4];
+ function trace(name,pos){const [x,y]=screen(pos);$(name).setAttribute('x2',x);$(name).setAttribute('y2',y);$(name+'End').setAttribute('cx',x);$(name+'End').setAttribute('cy',y);}
+ for(const n of ['base','baseEnd'])$(n).setAttribute('visibility',p.base?'visible':'hidden');
+ if(p.base)trace('base',p.base);
+ trace('real',p.real);
+ $('seconds').textContent=t.toFixed(1)+' s';
+ const show=graded&&p.base&&t>=.8;
+ $('delta').setAttribute('visibility',show?'visible':'hidden');
+ if(show){const [x,y]=screen(p.base),[a,b]=screen(p.real);for(const [k,v] of Object.entries({x1:x,y1:y,x2:a,y2:b}))$('delta').setAttribute(k,v);}
+}
+function progress(finished=false){
+ $('counter').textContent=finished?'已结案':String(i+1).padStart(2,'0')+' / 05';
+ $('strip').replaceChildren(...cases.map((_,j)=>{const s=document.createElement('span');s.className=finished||j<i||j===i&&graded?'done':j===i?'now':'';return s;}));
+}
+function loadCase(focus=false){
+ cancelAnimationFrame(raf);const c=cases[i];pick=null;graded=false;
+ $('place').textContent=c.place;$('caseTitle').textContent=c.title;$('brief').textContent=c.brief;
+ $('time').value=10;$('baseLegend').hidden=!c.u;$('deltaLegend').hidden=true;
+ $('chart').setAttribute('aria-label',c.u?'虚线为无风基准，蓝线为实际对地航迹，上北右东':'只记录了蓝色实际对地航迹，无风基准缺失，上北右东');
+ for(const b of Object.values(buttons)){b.disabled=false;b.setAttribute('aria-pressed','false');}
+ $('check').disabled=true;$('next').hidden=true;$('next').textContent=i===cases.length-1?'结案 →':'下一份 →';
+ $('result').hidden=true;progress();plot();if(focus)$('caseTitle').focus();
+}
+$('time').oninput=()=>{cancelAnimationFrame(raf);plot();};
+$('play').onclick=()=>{
+ cancelAnimationFrame(raf);
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){$('time').value=Number($('time').value)===10?0:10;plot();return;}
+ const start=performance.now();
+ function frame(now){$('time').value=Math.min(10,(now-start)/210);plot();if(Number($('time').value)<10)raf=requestAnimationFrame(frame);}
+ raf=requestAnimationFrame(frame);
+};
+$('check').onclick=()=>{
+ if(!pick||graded)return;
+ graded=true;const c=cases[i],correct=pick===c.from;score+=Number(correct);
+ for(const b of Object.values(buttons)) b.disabled=true;
+ $('check').disabled=true;$('next').hidden=false;$('result').hidden=false;$('deltaLegend').hidden=!c.u;
+ $('verdict').textContent=(correct?'判断正确 · ':'答案 · ')+(c.from==='?'?'无法判断':label[c.from]+'风');
+ $('note').textContent=c.note;progress();plot();$('next').focus();
+};
+$('next').onclick=()=>{
+ if(!graded)return;
+ if(i<cases.length-1){i++;loadCase(true);return;}
+ cancelAnimationFrame(raf);$('game').hidden=true;$('finish').hidden=false;
+ $('score').textContent='推理正确 '+score+' / '+cases.length+' 份';progress(true);$('score').focus();
+};
+$('again').onclick=()=>{i=0;score=0;$('game').hidden=false;$('finish').hidden=true;loadCase(true);};
+loadCase();
+</script></body></html>
